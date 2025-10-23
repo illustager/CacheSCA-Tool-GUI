@@ -37,6 +37,11 @@ class Ui_MainWindow(object):
         self.label_5 = BodyLabel(self.page0)
         self.label_5.setGeometry(QtCore.QRect(50, 390, 72, 31))
         self.label_5.setObjectName("label_5")
+        self.label_7 = QtWidgets.QLabel(self.page0)
+        self.label_7.setGeometry(QtCore.QRect(20, 50, 531, 251))
+        self.label_7.setStyleSheet("image: url(:/logo/image.png);")
+        self.label_7.setText("")
+        self.label_7.setObjectName("label_7")
         self.stackedWidget.addWidget(self.page0)
         self.page1 = QtWidgets.QWidget()
         self.page1.setObjectName("page1")
@@ -133,3 +138,4 @@ class Ui_MainWindow(object):
 from qfluentwidgets import BodyLabel, ComboBox, CompactSpinBox, PipsPager, PushButton
 from utils.FileFolderSelector import FileFolderSelector
 from utils.MatplotlibFigureWidget import MatplotlibFigureWidget
+import logo_rc

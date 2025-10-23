@@ -18,13 +18,11 @@ class Ui_Base(Ui_MainWindow):
 	def setupUi(self, MainWindow):
 		super().setupUi(MainWindow)
 
-		print(self.run_command(['dir']))
-
 		# MainWindow Style
 		self.MainWindow = MainWindow
 		MainWindow.setFixedSize(MainWindow.size())
 		MainWindow.setWindowIcon(qfw.FluentIcon.FINGERPRINT.icon()) # TODO
-		MainWindow.setWindowTitle('') # TODO
+		MainWindow.setWindowTitle('CacheSCA-Tool') # TODO
 
 		# Page Selector
 		self.stackedWidget.setCurrentIndex(0)
@@ -59,11 +57,14 @@ class Ui_Base(Ui_MainWindow):
 	# --------------- Common Static Methods ---------------
 	@staticmethod
 	def run_command(command: list, cwd: str):
+		print(' '.join(command), cwd)
 		try:
 			result = subprocess.run(command, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, check=True)
 			return True, result.stdout + '\n' + result.stderr
 		except subprocess.CalledProcessError as e:
 			return False, e.stdout + '\n' + e.stderr
+		except Exception as e:
+			return False, str(e)
 
 class UI_HomePage(Ui_Base):
 	def setupUi(self, MainWindow):
@@ -118,7 +119,7 @@ class UI_HomePage(Ui_Base):
 	# --------------- Slots ---------------
 	def onTargetChanged(self, text):
 		if text == 'custom':
-			self.set_target(self.selector4Target.getFilePath())
+			self.set_target('custom')
 			self.selector4Target.setEnabled(True)
 		else:
 			self.set_target(text)
@@ -129,7 +130,8 @@ class UI_HomePage(Ui_Base):
 		self.refresh_target_selector()
 
 	def onCustomTargetSelected(self):
-		self.set_target(self.selector4Target.getFilePath())
+		filepath = self.selector4Target.getFilePath()
+		self.run_command(['cp', filepath, f'../hitls/custom/libhitls_crypto.so'], cwd='.')
 
 class UI_PerformancePage(Ui_Base):
 	def setupUi(self, MainWindow):
@@ -228,7 +230,7 @@ class UI_PerformancePage(Ui_Base):
 		
 		for i, level in enumerate(self.ax_categories):
 			result = self.payload(datafile, level.lower(), cwd='../payload')
-			self.ax_data['Current'][i] = result
+			self.ax_data['Current'][i] = result if result else 0
 		
 		self.chart_draw()
 
